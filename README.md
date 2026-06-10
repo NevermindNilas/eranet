@@ -31,7 +31,7 @@ All numbers measured on a single RTX 3090.
 | **ERANet N=12** | 24.4 ms / 41 FPS | **14.32 ms / 69.8 FPS** | ~116 K |
 | ERANet N=16 | 32.1 ms / 31 FPS | 21.02 ms / 47.6 FPS | ~152 K |
 | SPAN fc48 (ModernSpanimation) | 75.4 ms / 13 FPS | — | 2.2 M |
-| Compact nf64nc16 | 65.7 ms / 15 FPS | — | — |
+| Compact nf64nc16 | 65.7 ms / 15 FPS | — | 601 K |
 
 TensorRT numbers are real engine runs (TensorRT 10.16, FP16 builder flag, static
 1×3×1080×1920, fp32 I/O — see [`trt_bench.py`](trt_bench.py)). Measured eager→TRT
@@ -47,9 +47,9 @@ on clean bicubic-downscaled 2× pairs, PSNR/SSIM on RGB in [0, 1].
 |---|---|---|---|---|
 | **ERANet N=12** | **36.23 dB** | **0.9564** | **24.5 ms** | **115 K** |
 | ERANet N=16 | 36.49 dB | 0.9571 | 32.1 ms | 152 K |
-| Compact nf32nc16 | 36.09 dB | — | 26.3 ms | 153 K |
-| UltraCompact nf24nc8 | 35.83 dB | — | 11.2 ms | 45 K |
-| SPAN fc28 | 36.80 dB | — | 38.1 ms | 760 K |
+| Compact nf32nc16 | 36.09 dB | 0.9541 | 26.3 ms | 153 K |
+| UltraCompact nf24nc8 | 35.83 dB | 0.9511 | 11.2 ms | 45 K |
+| SPAN fc28 | 36.80 dB | 0.9581 | 38.1 ms | 760 K |
 
 ERANet N=12 dominates Compact (higher PSNR, lower latency, fewer params) and is
 Pareto-optimal for real-time use. SPAN fc28 wins raw PSNR by spending 5–6.6× the
