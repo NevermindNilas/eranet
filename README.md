@@ -55,6 +55,15 @@ ERANet N=12 dominates Compact (higher PSNR, lower latency, fewer params) and is
 Pareto-optimal for real-time use. SPAN fc28 wins raw PSNR by spending 5–6.6× the
 parameters and 1.55× the latency, and misses the 60 FPS TensorRT floor.
 
+### Visual comparison
+
+All five upscalers on the same bicubic-downscaled validation frames (2x zoomed
+crops, per-frame PSNR in each label; same trained checkpoints as the table above).
+
+![comparison datealive](assets/repo_cmp_datealive.png)
+![comparison gravityfalls](assets/repo_cmp_gravityfalls.png)
+![comparison luminouswitches](assets/repo_cmp_luminouswitches.png)
+
 **Honest caveats:** the validation set is 26 frames from a single dataset, runs
 are single-seed, and PSNR deltas under ~0.15 dB should be treated as within noise.
 Latency and parameter numbers are exact; quality ordering vs Compact is
