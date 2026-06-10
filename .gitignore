@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.onnx
+*.plan
+*.pt
+runs/
+run*/
+data/

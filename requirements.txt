@@ -1,0 +1,7 @@
+torch>=2.1
+opencv-python
+numpy
+pillow
+# optional, deployment / benchmarking:
+# tensorrt>=10
+# onnx
