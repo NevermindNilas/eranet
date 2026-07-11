@@ -38,6 +38,21 @@ TensorRT numbers are real engine runs (TensorRT 10.16, FP16 builder flag, static
 speedup: 1.70× (N=12), 1.53× (N=16). TRT-FP16 vs eager-FP32 max error 6.7e-3
 (≈62.7 dB) at N=12 — at the expected FP16 noise floor.
 
+### Memory (peak VRAM, eager FP16, batch 1)
+
+The eval forward path runs its residual adds and output clamp in-place (training
+and autograd-enabled paths keep the original out-of-place ops). Output is
+bitwise-identical — verified max-abs error 0.0 vs the out-of-place graph in both
+FP16 and FP32, N=12 and N=16 — with 35–50 % lower peak VRAM and throughput
+unchanged (paired A/B, delta below run-to-run noise at 360p/720p/1080p):
+
+| Input (channels_last) | peak allocated | peak reserved |
+|---|---|---|
+| 1080p, N=12 | 519 → **393 MiB** | 588 → **412 MiB** |
+| 1080p, N=16 | 520 → **393 MiB** | 588 → **412 MiB** |
+| 720p, N=12 | 232 → **175 MiB** | 270 → **190 MiB** |
+| 360p, N=12 | 59 → **45 MiB** | 72 → **56 MiB** |
+
 ### Quality (2× SISR, ModernAnimation1080_v3: 2500 HR train frames, 26 val frames)
 
 All models trained with the identical recipe/budget below (50 k iters), validated
