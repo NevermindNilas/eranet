@@ -109,8 +109,10 @@ with torch.no_grad():
 ```
 
 Fuse in fp32 first (call `.eval()` before `.half()`), then convert — exactly as
-above. `weights/eranet_N12.pth` is the real-time model, `weights/eranet_N16.pth`
-the quality variant (off-line use; it misses 60 FPS on TRT).
+above. `weights/eranet_N12.pth` is the real-time model and `weights/eranet_N16.pth`
+the quality variant (off-line use; it misses 60 FPS on TRT). A large-scale clean-2×
+pretrain is published as a release asset rather than in-tree — see
+[Large-scale pretrain](#large-scale-pretrain-digitalart_v5).
 
 Self-test (fusion exactness, nearest-init identity, eager latency):
 
@@ -154,6 +156,42 @@ Training checkpoints contain the multi-branch weights; calling `.eval()` after
 loading fuses them (re-fusing on `load_state_dict` into an eval-mode model is
 handled automatically).
 
+### Large-scale pretrain (digitalart_v5)
+
+A fidelity pretrain of the N=12 model on a far bigger corpus than the table
+above, trained in
+[traiNNer-redux](https://github.com/the-database/traiNNer-redux) (the arch is
+registered there as `eranet` / `eranet_l` / `eranet_s`). The checkpoint is a
+release asset, not tracked in this repo:
+
+```bash
+curl -L -O https://github.com/NevermindNilas/eranet/releases/download/v1.1.0/eranet_N12_pretrain_325k.pth
+```
+
+```python
+model = ERANet(C=32, N=12)
+model.load_state_dict(torch.load("eranet_N12_pretrain_325k.pth", map_location="cpu"))
+```
+
+- **Data**: digitalart_v5 — 389,488 paired 768-px HR / 384-px LR frames, LR is
+  clean bicubic ÷2 with no other degradation. 500 held-out val pairs.
+- **Iterations**: 325,000 (EMA 0.999, decay 0.75 warmup), batch 32, 128-px LR
+  crops, flips/rotations.
+- **Loss**: Charbonnier only. No GAN, no perceptual loss.
+- **Optimizer**: AdamW, lr 2e-4, betas (0.9, 0.99), wd 0; MultiStepLR ×0.5 at
+  200 k / 320 k.
+- **Precision**: fp16 AMP, channels-last, `torch.compile`, TF32 matmul.
+  ~9.8 it/s on an RTX 3090 (≈9.5 h to 325 k).
+- **Val**: PSNR **36.78 dB**, SSIM **0.9847** (crop border 4, RGB).
+
+Because this pretrain only ever saw clean bicubic downscaling, it is a strong
+*initializer*, not a drop-in replacement for the degradation-trained weights: on
+the same 500-pair clean val set it scores 36.78 dB against 33.48 dB for
+`eranet_N12.pth`, but `eranet_N12.pth` was trained against blur/noise/JPEG and
+handles real, degraded input that this pretrain has never seen. Finetune from it
+(`--init_from eranet_N12_pretrain_325k.pth`) rather than deploying it on
+real-world footage.
+
 ## Deployment (TensorRT)
 
 ```bash
@@ -173,6 +211,7 @@ contains no ops that fall off TensorRT's fast path.
 | `trt_bench.py` | ONNX export + TensorRT FP16 engine build + measured latency |
 | `weights/eranet_N12.pth` | trained real-time model (36.23 dB / 69.8 FPS TRT) |
 | `weights/eranet_N16.pth` | trained quality model (36.49 dB / 47.6 FPS TRT) |
+| `eranet_N12_pretrain_325k.pth` ([release asset](https://github.com/NevermindNilas/eranet/releases/tag/v1.1.0)) | 325 k-iter clean-2× pretrain on 389 K frames (36.78 dB on its own val set); finetune from this |
 
 ## License
 
